@@ -1,5 +1,5 @@
 {{- if (include "host.allowlist_waiter.enabled" .) -}}
-{{- if .Values.host.rbac.create }}
+{{- if .Values.gke_autopilot.allowlist_waiter.create_rbac }}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
@@ -10,7 +10,7 @@ metadata:
     helm.sh/hook: "pre-install,pre-upgrade"
     helm.sh/hook-weight: "-5"
     helm.sh/hook-delete-policy: "before-hook-creation,hook-succeeded"
-    {{- with .Values.host.rbac.annotations }}
+    {{- with .Values.gke_autopilot.allowlist_waiter.rbac_annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
 roleRef:

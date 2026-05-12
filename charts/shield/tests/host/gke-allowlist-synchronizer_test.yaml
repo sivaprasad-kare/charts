@@ -65,10 +65,28 @@ tests:
           count: 0
         template: templates/host/gke-allowlist-waiter-job.yaml
 
-  - it: Does not render waiter SA/CR/CRB when host.rbac.create is false
+  - it: Renders waiter SA/CR/CRB even when host.rbac.create is false (decoupled from host RBAC)
     set:
       gke_autopilot.allowlist_waiter.enabled: true
       host.rbac.create: false
+    asserts:
+      - hasDocuments:
+          count: 1
+        template: templates/host/gke-allowlist-waiter-serviceaccount.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/host/gke-allowlist-waiter-clusterrole.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/host/gke-allowlist-waiter-clusterrolebinding.yaml
+      - hasDocuments:
+          count: 1
+        template: templates/host/gke-allowlist-waiter-job.yaml
+
+  - it: Does not render waiter SA/CR/CRB when gke_autopilot.allowlist_waiter.create_rbac is false
+    set:
+      gke_autopilot.allowlist_waiter.enabled: true
+      gke_autopilot.allowlist_waiter.create_rbac: false
     asserts:
       - hasDocuments:
           count: 0
@@ -82,6 +100,25 @@ tests:
       - hasDocuments:
           count: 1
         template: templates/host/gke-allowlist-waiter-job.yaml
+
+  - it: Propagates gke_autopilot.allowlist_waiter.rbac_annotations to all waiter RBAC objects
+    set:
+      gke_autopilot.allowlist_waiter.enabled: true
+      gke_autopilot.allowlist_waiter.rbac_annotations:
+        custom.example.com/owner: shield-team
+    asserts:
+      - equal:
+          path: metadata.annotations["custom.example.com/owner"]
+          value: shield-team
+        template: templates/host/gke-allowlist-waiter-serviceaccount.yaml
+      - equal:
+          path: metadata.annotations["custom.example.com/owner"]
+          value: shield-team
+        template: templates/host/gke-allowlist-waiter-clusterrole.yaml
+      - equal:
+          path: metadata.annotations["custom.example.com/owner"]
+          value: shield-team
+        template: templates/host/gke-allowlist-waiter-clusterrolebinding.yaml
 
   - it: Renders the waiter ServiceAccount with hook annotations
     set:

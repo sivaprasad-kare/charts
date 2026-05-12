@@ -662,6 +662,10 @@ gke_autopilot:
     timeout: 120s
     # Override the name of the waiter ServiceAccount (defaults to <host fullname>-allowlist-waiter)
     service_account_name:
+    # Create the RBAC resources (ServiceAccount, ClusterRole, ClusterRoleBinding) for the allowlist waiter Job. Set to false to manage them externally.
+    create_rbac: true
+    # Additional annotations applied to the waiter SA/ClusterRole/ClusterRoleBinding
+    rbac_annotations: {}
     image:
       # The registry where the kubectl image is stored
       registry: quay.io
